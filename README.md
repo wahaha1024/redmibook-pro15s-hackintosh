@@ -55,14 +55,15 @@
 
 ---
 
-## Top 6 避坑速查
+## Top 7 避坑速查
 
 1. **App Store 无法登录**：`ROM` 随机填写导致校验失败，必须改成 `en0` 实际 MAC 地址并 `Reset NVRAM`。
 2. **`Reset NVRAM` 后首次启动卡 5%**：AMD + NootedRed 常见现象，重启在 OpenCore 界面按 **`Win + V`** 进 Verbose 模式即可顺利进入系统。
 3. **512 MB 显存在高分屏 HiDPI 90Hz 下吃紧**：`3584×2240 @ 90Hz` 下可用显存仅约 `16 MB`；BIOS 改 **`1 GB`** 后可用显存升至 **`~259 MB`**，显存驱逐等待从 `15,046,780` 降为 **`0`**，`gartUsedBytes` 下降 **`86%`**。
 4. **BetterDisplay 版本限制**：`v5.4.1` 要求 macOS 26.3，Sequoia 下启动报 `-10825`，请使用 **`v4.3.7`**。
-5. **Chrome GPU 崩溃**：NootedRed 下**切勿**将 `Skia Graphite` 设为 `Disabled`，保持默认 `Enabled` 即可。
-6. **「辅助功能」打不开**：重建 LaunchServices 数据库（`lsregister -delete` + `-seed`）后重启即可恢复。
+5. **NootedRed 必做稳定补丁（`allowMetalTransferSession`）**：执行 `sudo defaults write /Library/Preferences/com.apple.coremedia allowMetalTransferSession -bool NO && sudo chmod 644 /Library/Preferences/com.apple.coremedia.plist` 并重启，避免 VideoToolbox / CoreMedia 触发卡死或编解码崩溃（壁纸使用静态图）。
+6. **Chrome 与睡眠稳定**：`Skia Graphite` 保持 `Enabled`；`pmset` 建议关闭 `standby 0`、`autopoweroff 0`、`womp 0` 与 `hibernatemode 0`；多日长睡后若偶发 `gpuRestart` 或 `SIGBUS`，重启系统即可恢复。
+7. **「辅助功能」打不开**：重建 LaunchServices 数据库（`lsregister -delete` + `-seed`）后重启即可恢复。
 
 完整排障过程与实测数据见：
 - [docs/问题排查与优化记录-20261219.md](docs/问题排查与优化记录-20261219.md)
