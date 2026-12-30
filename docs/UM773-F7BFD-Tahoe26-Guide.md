@@ -1,5 +1,7 @@
 # Minisforum UM773 Lite (F7BFD) — macOS Tahoe 26.7.3 双系统安装计划、排障分析与软件/设置复用清单
 
+> **实机落地更新**：当前 UM773 Lite 已成功稳定运行 **macOS Sequoia 15.8.3 (`24H241`)**，完整实机状态、AX210 蓝牙/I225-V 有线/风扇 iCloud 照片扫描踩坑解决、Windows 跨系统迁移与参考资料请见：[UM773-Lite-Sequoia15-实战经验与踩坑指南.md](./UM773-Lite-Sequoia15-实战经验与踩坑指南.md)。
+
 > 更新时间：2026-12-29  
 > 用途：供晚上回到家中继续在 **Minisforum UM773 Lite (F7BFD)** 上排查 `CoreAnalyticsHub start completed` 卡点、完成 macOS Tahoe 26.7.3 双系统安装，并按本机（RedmiBook Pro 15S, macOS 15.8.3 / 24H241）快照快速复用软件与系统设置。  
 > 本文档不含任何真实 SMBIOS 序列号、MLB、UUID、ROM、密码或 Token。
