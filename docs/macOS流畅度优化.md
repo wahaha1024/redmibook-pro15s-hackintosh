@@ -70,3 +70,37 @@ defaults write NSGlobalDomain AppleReduceDesktopTinting -bool true
 - 清空 `~/Library/Caches` 全家桶：治标，重建缓存更慢。
 - 关 Spotlight 索引本身、iCloud 同步、Time Machine：省的少、丢的功能大。
 - `sudo purge`：只能清缓存，治不了压缩内存积累。
+
+---
+
+## AI 开发者与长期运行减负排查清单（笔记本 / 台式黑苹果通用）
+
+在高频使用 **Claude Code、Codex、CodeBuddy、Gemini、Cursor、Orca** 等 AI 编程工具时，后台会在短时间内高频生成/修改数万个临时文件、对话日志与 `node_modules`，容易诱发发热、风扇抽风与 SSD 空间暴涨。后续排查本机或新装机时可按以下 5 项逐一核对：
+
+### 1. Spotlight 搜索隐私彻底排除 AI 与代码目录（防 CPU 飙升与 SSD 狂写）
+- **注意**：仅放 `.metadata_never_index` 在新版 macOS（Sequoia 及以上）下可能不再完全生效，务必在系统设置里正式排除：
+  - 路径：**系统设置 → 通用/Spotlight → 搜索隐私… → 点 `+`**
+  - 技巧：在文件选择框按 **`Cmd + Shift + .`** 显示隐藏目录，将 `~/.claude`、`~/.codex`、`~/.codebuddy`、`~/.gemini`、`~/.omp`、`~/.orca`、`~/.cursor` 以及工作代码根目录一并加入。
+  - **开发者加分项**：给临时 Git worktree 或构建目录名末尾加上 **`.noindex`**，Spotlight 会原生自动跳过。
+
+### 2. 避免在 iCloud 同步的「桌面与文稿」里存放代码和 AI 工作区
+- 若开启了 iCloud Drive「桌面与文稿文件夹」同步，代码仓库或 AI 工作目录放在里面会触发 `bird` / `cloudd` 持续上传、高热与文件冲突。
+- **建议**：代码与项目目录统一放在 `$HOME` 直属路径（如 `~/Code`、`~/Projects`），或直接在 **系统设置 → Apple 账户 → iCloud → 云盘** 关闭「桌面与文稿文件夹」。
+
+### 3. 清理「系统数据」膨胀（Time Machine 本地快照 + Claude Code 日志）
+- **Time Machine**：若开启了时间机器，在 **系统设置 → 通用 → Time Machine → 选项…** 中排除代码、依赖与构建目录；可用 `tmutil listlocalsnapshots /` 检查是否堆积了大量本地快照。
+- **Claude Code 日志与快照自动清理**：
+  - 在 `~/.claude/settings.json` 中增加 `"cleanupPeriodDays": 7`（默认 30 天），定期自动回收旧会话与文件快照，避免 `~/.claude` 膨胀到数 GB～几十 GB。
+  - 手动检查空间占用：`du -sh ~/.claude ~/.codex ~/.codebuddy ~/.omp`。
+
+### 4. 精简登录项、后台进程与浏览器内存
+- **登录项与扩展**：打开 **系统设置 → 通用 → 登录项与扩展**，在「登录时打开」与「允许在后台」中只保留必需工具（如代理、输入法、窗口管理、监控），关闭各类软件自动更新守护进程。
+- **Chrome 内存节省模式**：在地址栏打开 `chrome://settings/performance`，开启 **内存节省模式**，自动回收长时间未看的标签页内存。
+
+### 5. 针对黑苹果（x86）与 Apple Silicon 的差异化排查项
+- **x86 黑苹果（无 Apple Neural Engine）**：
+  - 不需要本机同步 iCloud 照片时，务必关闭 iCloud 照片同步并禁用 `mediaanalysisd` / `photoanalysisd`（避免后台软解抽帧把 CPU 顶到 200%+）；
+  - x86 机型本身不加载 Apple Intelligence，且 AMD 平台不支持嵌套虚拟化（Docker Desktop / OrbStack 仅适用于 Apple Silicon / Intel Mac）。
+- **Apple Silicon Mac（如 MacBook M1）**：
+  - 若主力用外部 AI 工具，可在 **系统设置 → Apple Intelligence 与 Siri** 关闭 Apple Intelligence 与通知摘要，可省下 8–14 GB+ SSD 空间并减轻后台推理负载。
+  - 如使用容器开发，优先用 **OrbStack** 替代 Docker Desktop，内存与风扇噪音显著更低。
